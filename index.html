@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova — AI Voice Assistant</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#09090b',
+                        surface: '#111115',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Liquid Glossy Glassmorphism */
+        .liquid-glass {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.08) 100%);
+            backdrop-filter: blur(36px) saturate(210%);
+            -webkit-backdrop-filter: blur(36px) saturate(210%);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), inset 0 1.5px 1px rgba(255, 255, 255, 0.55), inset 0 -1.5px 2px rgba(255, 255, 255, 0.12);
+        }
+
+        .liquid-gloss-sheen {
+            position: relative;
+            overflow: hidden;
+        }
+        .liquid-gloss-sheen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -10%;
+            right: -10%;
+            height: 48%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 70%, rgba(255, 255, 255, 0) 100%);
+            border-radius: 50% / 100% 100% 35% 35%;
+            pointer-events: none;
+        }
+
+        .liquid-pill {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 100%);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .liquid-pill {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .liquid-pill:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.06) 100%);
+            border-color: rgba(255, 255, 255, 0.32);
+        }
+
+        @keyframes blob-drift {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -25px) scale(1.08); }
+            66% { transform: translate(-25px, 20px) scale(0.95); }
+        }
+
+        .animate-blob {
+            animation: blob-drift 12s ease-in-out infinite;
+        }
+
+        /* Custom animations for the glowing voice orb */
+        @keyframes pulse-listening {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 30px rgba(56, 189, 248, 0.5), 0 0 60px rgba(99, 102, 241, 0.35), inset 0 0 25px rgba(255, 255, 255, 0.4);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 55px rgba(56, 189, 248, 0.85), 0 0 100px rgba(168, 85, 247, 0.55), inset 0 0 35px rgba(255, 255, 255, 0.6);
+            }
+        }
+
+        @keyframes pulse-speaking {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 35px rgba(168, 85, 247, 0.6), 0 0 70px rgba(236, 72, 153, 0.4), inset 0 0 25px rgba(255, 255, 255, 0.45);
+            }
+            25% {
+                transform: scale(1.06);
+            }
+            50% {
+                transform: scale(1.14);
+                box-shadow: 0 0 60px rgba(168, 85, 247, 0.9), 0 0 110px rgba(236, 72, 153, 0.65), inset 0 0 35px rgba(255, 255, 255, 0.7);
+            }
+            75% {
+                transform: scale(1.04);
+            }
+        }
+
+        @keyframes ring-expand {
+            0% {
+                transform: scale(0.9);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(1.65);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float-idle {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .orb-idle {
+            animation: float-idle 4s ease-in-out infinite;
+            background: linear-gradient(135deg, #0ea5e9, #6366f1, #8b5cf6);
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.35), inset 0 0 20px rgba(255, 255, 255, 0.25);
+        }
+
+        .orb-listening {
+            animation: pulse-listening 1.4s ease-in-out infinite;
+            background: linear-gradient(135deg, #38bdf8, #6366f1, #06b6d4);
+        }
+
+        .orb-speaking {
+            animation: pulse-speaking 1.1s ease-in-out infinite;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #6366f1);
+        }
+
+        .pulse-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            border: 2px solid rgba(56, 189, 248, 0.6);
+            pointer-events: none;
+            animation: ring-expand 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        .pulse-ring-speaking {
+            border-color: rgba(192, 132, 252, 0.65);
+            animation-duration: 1.4s;
+        }
+
+        /* Subtle custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.2);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-[#05050a] text-slate-100 font-sans min-h-screen flex flex-col overflow-x-hidden selection:bg-indigo-500/40 selection:text-white">
+
+    <!-- Ambient Liquid Background Glows -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-32 -left-32 w-[28rem] h-[28rem] bg-indigo-500/30 rounded-full blur-[110px] animate-blob"></div>
+        <div class="absolute top-1/4 -right-32 w-[26rem] h-[26rem] bg-cyan-400/25 rounded-full blur-[110px] animate-blob" style="animation-delay: 2s;"></div>
+        <div class="absolute -bottom-32 left-1/4 w-[30rem] h-[30rem] bg-fuchsia-500/25 rounded-full blur-[120px] animate-blob" style="animation-delay: 4s;"></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full border-b border-white/15 bg-white/[0.04] backdrop-blur-2xl sticky top-0 z-30 shadow-lg shadow-black/20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-wave-square text-white text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white leading-none">Nova</h1>
+                    <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Web Speech Voice Assistant</p>
+                </div>
+            </div>
+
+            <!-- Header Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Voice Selector -->
+                <div class="relative hidden md:block">
+                    <i class="fa-solid fa-volume-high text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <select id="voiceSelect" aria-label="Select Assistant Voice"
+                        class="liquid-pill text-slate-100 text-xs rounded-xl pl-8 pr-7 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 max-w-[200px] truncate cursor-pointer transition">
+                        <option value="" class="bg-slate-900">Default System Voice</option>
+                    </select>
+                </div>
+
+                <!-- Mute/Unmute Toggle -->
+                <button id="muteBtn" title="Mute / Unmute Speech"
+                    class="liquid-pill flex items-center gap-1.5 px-3 py-2 rounded-xl text-slate-200 hover:text-white transition text-xs font-medium cursor-pointer">
+                    <i id="muteIcon" class="fa-solid fa-volume-high text-cyan-400"></i>
+                    <span id="muteLabel" class="hidden sm:inline">Sound On</span>
+                </button>
+
+                <!-- Clear Chat Button -->
+                <button id="clearBtn" title="Clear Transcript"
+                    class="liquid-pill p-2 sm:px-3 sm:py-2 rounded-xl text-slate-200 hover:text-rose-300 transition text-xs font-medium cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span class="hidden sm:inline">Clear</span>
+                </button>
+
+                <!-- Commands Guide Button -->
+                <button id="commandsModalBtn"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/25 backdrop-blur-xl border border-indigo-400/40 text-indigo-100 hover:bg-indigo-500/40 hover:text-white transition text-xs font-medium cursor-pointer shadow-inner">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span>Commands</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Browser Compatibility Banner (shown only if SpeechRecognition unsupported) -->
+    <div id="compatBanner" class="hidden bg-amber-500/10 border-b border-amber-500/30 text-amber-200 px-4 py-2.5 text-center text-xs sm:text-sm">
+        <i class="fa-solid fa-circle-exclamation mr-1.5"></i>
+        Your browser does not support Web Speech Recognition. Please use Google Chrome or Microsoft Edge to talk to Nova.
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex items-center justify-center">
+
+        <!-- 3-Column Liquid Glossy Dashboard -->
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+            <!-- LEFT PANEL: Liquid Glossy Calendar -->
+            <aside class="lg:col-span-3 liquid-glass rounded-[2.25rem] p-6 flex flex-col justify-between order-2 lg:order-1">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-regular fa-calendar text-cyan-300 text-sm"></i>
+                            <h2 id="calMonthYear" class="text-sm font-semibold text-white tracking-wide">Month Year</h2>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button id="calPrevBtn" aria-label="Previous month" class="w-7 h-7 rounded-lg liquid-pill flex items-center justify-center text-slate-200 hover:text-white text-xs cursor-pointer transition">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button id="calNextBtn" aria-label="Next month" class="w-7 h-7 rounded-lg liquid-pill flex items-center justify-center text-slate-200 hover:text-white text-xs cursor-pointer transition">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Weekday Headers -->
+                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wider text-slate-300/70 mb-2">
+                        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                    </div>
+
+                    <!-- Calendar Days Grid -->
+                    <div id="calGrid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-white/15 flex items-center justify-between text-[11px] text-slate-300/80">
+                    <span>Today</span>
+                    <span id="calTodayLabel" class="font-medium text-cyan-200"></span>
+                </div>
+            </aside>
+
+            <!-- CENTER PANEL: Bigger Liquid Glossy Orb Card -->
+            <section class="lg:col-span-6 w-full flex flex-col items-center justify-center liquid-glass rounded-[2.75rem] p-8 sm:p-12 relative overflow-hidden order-1 lg:order-2 min-h-[520px]">
+                <!-- Status Pill -->
+                <div id="statusBadge" class="liquid-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium text-slate-100 mb-8 transition-all">
+                    <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="statusText">Ready to listen</span>
+                </div>
+
+                <!-- Glowing Liquid Glossy Orb with Custom Nova Logo -->
+                <div class="relative flex items-center justify-center w-60 h-60 sm:w-64 sm:h-64 mb-8">
+                    <!-- Animated Expanding Rings (shown when listening/speaking) -->
+                    <div id="ring1" class="hidden pulse-ring"></div>
+                    <div id="ring2" class="hidden pulse-ring" style="animation-delay: 0.6s;"></div>
+
+                    <!-- Interactive Orb Button -->
+                    <button id="orbBtn" aria-label="Start or stop listening"
+                        class="liquid-gloss-sheen relative z-10 w-44 h-44 sm:w-52 sm:h-52 rounded-full orb-idle flex flex-col items-center justify-center text-white transition-all duration-300 cursor-pointer focus:outline-none focus:ring-4 focus:ring-cyan-400/50 active:scale-95 border border-white/40">
+                        <!-- Custom Nova Geometric Star/Wave Logo -->
+                        <svg id="orbIcon" viewBox="0 0 100 100" class="relative z-10 w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_0_16px_rgba(255,255,255,0.85)] transition-transform duration-300">
+                            <defs>
+                                <linearGradient id="novaLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff" />
+                                    <stop offset="60%" stop-color="#e0f2fe" />
+                                    <stop offset="100%" stop-color="#f5d0fe" />
+                                </linearGradient>
+                            </defs>
+                            <!-- Outer Orbit Ring -->
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="10 6" />
+                            <!-- Four-Point AI Sparkle Star -->
+                            <path d="M50 14 C52 38, 62 48, 86 50 C62 52, 52 62, 50 86 C48 62, 38 52, 14 50 C38 48, 48 38, 50 14 Z" fill="url(#novaLogoGrad)" />
+                            <!-- Inner Core Glow -->
+                            <circle cx="50" cy="50" r="7" fill="#ffffff" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Live Interim Transcript Display -->
+                <div class="w-full min-h-[2.75rem] flex items-center justify-center text-center mb-3 px-2">
+                    <p id="interimTranscript" class="text-sm text-cyan-200/95 italic line-clamp-2"></p>
+                </div>
+
+                <!-- Spoken Reply Subtitle -->
+                <div class="w-full min-h-[3.5rem] flex items-center justify-center text-center mb-6 px-4">
+                    <p id="replySubtitle" class="text-base sm:text-lg text-slate-100/90 font-normal leading-relaxed">Hey Shreyas! I'm Nova. Tap my orb once and I'll keep listening until you stop me.</p>
+                </div>
+
+                <!-- Primary Start/Stop Listening Button -->
+                <button id="toggleListenBtn"
+                    class="liquid-gloss-sheen w-full max-w-sm py-3.5 px-6 rounded-2xl bg-gradient-to-r from-cyan-400 via-indigo-500 to-fuchsia-500 hover:from-cyan-300 hover:via-indigo-400 hover:to-fuchsia-400 text-white font-semibold text-sm shadow-xl shadow-indigo-500/35 border border-white/30 flex items-center justify-center gap-2.5 transition-all cursor-pointer active:scale-95">
+                    <i id="toggleListenIcon" class="fa-solid fa-microphone"></i>
+                    <span id="toggleListenText">Start Listening</span>
+                </button>
+
+                <!-- Mobile Voice Selector (visible on small screens) -->
+                <div class="w-full max-w-xs mt-5 md:hidden">
+                    <label for="voiceSelectMobile" class="block text-[11px] uppercase tracking-wider text-slate-300/70 mb-1.5 font-medium">Assistant Voice</label>
+                    <select id="voiceSelectMobile"
+                        class="w-full liquid-pill text-slate-100 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-cyan-400/50">
+                        <option value="" class="bg-slate-900">Default Female Voice</option>
+                    </select>
+                </div>
+
+                <!-- Quick Suggestion Chips -->
+                <div class="w-full mt-7 pt-6 border-t border-white/20">
+                    <p class="text-[11px] uppercase tracking-wider text-slate-200/70 font-medium text-center mb-3">Try saying or tapping</p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button class="quick-cmd liquid-pill px-3.5 py-1.5 rounded-xl text-xs text-slate-100 hover:text-white transition cursor-pointer">"Open GitHub"</button>
+                        <button class="quick-cmd liquid-pill px-3.5 py-1.5 rounded-xl text-xs text-slate-100 hover:text-white transition cursor-pointer">"Open Amazon"</button>
+                        <button class="quick-cmd liquid-pill px-3.5 py-1.5 rounded-xl text-xs text-slate-100 hover:text-white transition cursor-pointer">"Hey, how are you?"</button>
+                        <button class="quick-cmd liquid-pill px-3.5 py-1.5 rounded-xl text-xs text-slate-100 hover:text-white transition cursor-pointer">"Tell me a joke"</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: Live Clock with Seconds & Date -->
+            <aside class="lg:col-span-3 liquid-glass rounded-[2.25rem] p-6 flex flex-col items-center justify-center text-center order-3">
+                <div class="liquid-pill inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-medium text-cyan-200 mb-6">
+                    <i class="fa-regular fa-clock"></i>
+                    <span>Live Time</span>
+                </div>
+
+                <!-- Hours : Minutes -->
+                <div class="flex items-baseline justify-center gap-1 font-bold tracking-tight text-white tabular-nums">
+                    <span id="clockHM" class="text-5xl xl:text-6xl drop-shadow-[0_0_20px_rgba(56,189,248,0.35)]">12:00</span>
+                    <span id="clockSec" class="text-2xl xl:text-3xl text-cyan-300 font-semibold">:00</span>
+                </div>
+
+                <!-- AM / PM Badge -->
+                <div id="clockAmPm" class="mt-2 text-xs font-semibold uppercase tracking-widest text-fuchsia-200/90">PM</div>
+
+                <!-- Divider -->
+                <div class="w-16 h-px bg-white/20 my-6"></div>
+
+                <!-- Day & Date -->
+                <div id="clockWeekday" class="text-sm font-semibold text-white tracking-wide">Friday</div>
+                <div id="clockDate" class="text-xs text-slate-300/90 mt-1">December 25, 2026</div>
+
+                <!-- World Times: UK, US, Europe -->
+                <div class="w-full mt-6 pt-5 border-t border-white/20 space-y-2.5 text-left">
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl liquid-pill text-xs">
+                        <span class="text-slate-200 font-medium">United Kingdom</span>
+                        <span id="worldTimeUK" class="font-semibold text-cyan-200 tabular-nums">--:--:--</span>
+                    </div>
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl liquid-pill text-xs">
+                        <span class="text-slate-200 font-medium">United States</span>
+                        <span id="worldTimeUS" class="font-semibold text-fuchsia-200 tabular-nums">--:--:--</span>
+                    </div>
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl liquid-pill text-xs">
+                        <span class="text-slate-200 font-medium">Europe</span>
+                        <span id="worldTimeEU" class="font-semibold text-indigo-200 tabular-nums">--:--:--</span>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Example Commands Modal -->
+    <div id="commandsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+        <div class="liquid-glass rounded-3xl max-w-lg w-full overflow-hidden animate-[float-idle_0.25s_ease-out]">
+            <div class="px-6 py-4 border-b border-white/20 flex items-center justify-between">
+
+    <!-- Example Commands Modal -->
+    <div id="commandsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+        <div class="liquid-glass rounded-3xl max-w-lg w-full overflow-hidden animate-[float-idle_0.25s_ease-out]">
+            <div class="px-6 py-4 border-b border-white/15 flex items-center justify-between">
+                </div>
+                <button type="submit" aria-label="Send message"
+                    class="w-11 h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg shadow-indigo-600/20 transition cursor-pointer shrink-0 active:scale-95">
+                    <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <!-- Example Commands Modal -->
+    <div id="commandsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="bg-surface border border-slate-700/80 rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden animate-[float-idle_0.25s_ease-out]">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-400"></i>
+                    <h3 class="text-base font-semibold text-white">Example Voice Commands</h3>
+                </div>
+                <button id="closeModalBtn" aria-label="Close modal"
+                    class="w-8 h-8 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 max-h-[65vh] overflow-y-auto space-y-4 text-sm">
+                <div class="space-y-2">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Time & Date</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"What time is it?"</button>
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"What is today's date?"</button>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-purple-400">Math & Utilities</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"Calculate 24 * 12"</button>
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"What is 150 plus 75?"</button>
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"Flip a coin"</button>
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"Roll a die"</button>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-pink-400">Fun & Conversation</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"Hello Nova"</button>
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"Tell me a joke"</button>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Navigation & Actions</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"Open Wikipedia"</button>
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"Open Google"</button>
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"Open YouTube"</button>
+                        <button class="modal-cmd text-left px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 text-slate-300 hover:text-white transition cursor-pointer">"Clear chat"</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (replaces alert()) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-slate-700 text-slate-200 text-xs font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+        <i id="toastIcon" class="fa-solid fa-circle-info text-cyan-400"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        // ============================================================
+        // Nova Voice Assistant — Core Application Logic
+        // Uses Web Speech API (SpeechRecognition & SpeechSynthesis)
+        // ============================================================
+
+        const DOM = {
+            orbBtn: document.getElementById('orbBtn'),
+            orbIcon: document.getElementById('orbIcon'),
+            ring1: document.getElementById('ring1'),
+            ring2: document.getElementById('ring2'),
+            statusDot: document.getElementById('statusDot'),
+            statusText: document.getElementById('statusText'),
+            interimTranscript: document.getElementById('interimTranscript'),
+            replySubtitle: document.getElementById('replySubtitle'),
+            toggleListenBtn: document.getElementById('toggleListenBtn'),
+            toggleListenIcon: document.getElementById('toggleListenIcon'),
+            toggleListenText: document.getElementById('toggleListenText'),
+            voiceSelect: document.getElementById('voiceSelect'),
+            voiceSelectMobile: document.getElementById('voiceSelectMobile'),
+            muteBtn: document.getElementById('muteBtn'),
+            muteIcon: document.getElementById('muteIcon'),
+            muteLabel: document.getElementById('muteLabel'),
+            clearBtn: document.getElementById('clearBtn'),
+            commandsModal: document.getElementById('commandsModal'),
+            commandsModalBtn: document.getElementById('commandsModalBtn'),
+            closeModalBtn: document.getElementById('closeModalBtn'),
+            compatBanner: document.getElementById('compatBanner'),
+            toast: document.getElementById('toast'),
+            toastText: document.getElementById('toastText'),
+            toastIcon: document.getElementById('toastIcon')
+        };
+
+        // Application State
+        let isListening = false;
+        let isStarting = false;
+        let keepListening = false; // Continuous listening until user clicks Stop
+        let isMuted = false;
+        let voices = [];
+        let selectedVoiceURI = '';
+        let recognition = null;
+        let msgCounter = 1;
+        let toastTimeout = null;
+        let conversationHistory = [];
+
+        // Safe Jokes Collection
+        const JOKES = [
+            "Why do programmers prefer dark mode? Because light attracts bugs!",
+            "Why did the scarecrow win an award? Because he was outstanding in his field!",
+            "What do you call a fake noodle? An impasta!",
+            "Why don't scientists trust atoms? Because they make up everything!",
+            "How does a penguin build its house? Igloos it together!",
+            "What do you call a bear with no teeth? A gummy bear!",
+            "Why did the math book look so sad? Because it had too many problems!"
+        ];
+
+        // ------------------------------------------------------------
+        // Toast Notification Helper
+        // ------------------------------------------------------------
+        function showToast(message, type = 'info') {
+            if (!DOM.toast || !DOM.toastText) return;
+            if (toastTimeout) clearTimeout(toastTimeout);
+            DOM.toastText.textContent = message;
+            DOM.toastIcon.className = type === 'error'
+                ? 'fa-solid fa-circle-exclamation text-rose-400'
+                : 'fa-solid fa-circle-info text-cyan-400';
+            DOM.toast.classList.remove('opacity-0', 'pointer-events-none');
+            toastTimeout = setTimeout(() => {
+                DOM.toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2600);
+        }
+
+        // ------------------------------------------------------------
+        // UI State & Speech Helpers
+        // ------------------------------------------------------------
+        function setOrbState(state) {
+            DOM.orbBtn.classList.remove('orb-idle', 'orb-listening', 'orb-speaking');
+            DOM.ring1.classList.add('hidden');
+            DOM.ring2.classList.add('hidden');
+            DOM.ring1.classList.remove('pulse-ring-speaking');
+            DOM.ring2.classList.remove('pulse-ring-speaking');
+
+            if (state === 'listening') {
+                DOM.orbBtn.classList.add('orb-listening');
+                DOM.ring1.classList.remove('hidden');
+                DOM.ring2.classList.remove('hidden');
+                DOM.statusDot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-ping';
+                DOM.statusText.textContent = 'Listening...';
+                DOM.toggleListenIcon.className = 'fa-solid fa-stop';
+                DOM.toggleListenText.textContent = 'Stop Listening';
+            } else if (state === 'speaking') {
+                DOM.orbBtn.classList.add('orb-speaking');
+                DOM.ring1.classList.remove('hidden');
+                DOM.ring2.classList.remove('hidden');
+                DOM.ring1.classList.add('pulse-ring-speaking');
+                DOM.ring2.classList.add('pulse-ring-speaking');
+                DOM.statusDot.className = 'w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse';
+                DOM.statusText.textContent = 'Speaking...';
+                DOM.toggleListenIcon.className = keepListening ? 'fa-solid fa-stop' : 'fa-solid fa-microphone';
+                DOM.toggleListenText.textContent = keepListening ? 'Stop Listening' : 'Start Listening';
+            } else {
+                DOM.orbBtn.classList.add('orb-idle');
+                DOM.statusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                DOM.statusText.textContent = 'Ready to listen';
+                DOM.toggleListenIcon.className = 'fa-solid fa-microphone';
+                DOM.toggleListenText.textContent = 'Start Listening';
+            }
+        }
+
+        function appendMessage(role, text) {
+            if (role === 'assistant' && DOM.replySubtitle) {
+                DOM.replySubtitle.textContent = text;
+            }
+        }
+
+        function clearChat() {
+            conversationHistory = [];
+            if (DOM.interimTranscript) DOM.interimTranscript.textContent = '';
+            if (DOM.replySubtitle) {
+                DOM.replySubtitle.textContent = "Fresh start, Shreyas! I'm right here whenever you want to talk.";
+            }
+            showToast('Conversation cleared');
+        }
+
+        function speak(text) {
+            if (DOM.replySubtitle) DOM.replySubtitle.textContent = text;
+            if (isMuted || !('speechSynthesis' in window)) {
+                setOrbState(isListening ? 'listening' : 'idle');
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            if (selectedVoiceURI && voices.length) {
+                const chosen = voices.find(v => v.voiceURI === selectedVoiceURI);
+                if (chosen) utterance.voice = chosen;
+            }
+            utterance.rate = 1.0;
+            utterance.pitch = 1.05;
+
+            utterance.onstart = () => setOrbState('speaking');
+            utterance.onend = () => setOrbState(isListening ? 'listening' : 'idle');
+            utterance.onerror = () => setOrbState(isListening ? 'listening' : 'idle');
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // ------------------------------------------------------------
+        // Smart Local Fallback Brain (when API is unavailable)
+        // ------------------------------------------------------------
+        function localSmartReply(text) {
+            const lower = text.toLowerCase();
+
+            // Check for a specific calendar date (e.g., "March 31st, 2027" or "March 31 2027")
+            const dateMatch = text.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?\b/i);
+            if (dateMatch) {
+                const monthName = dateMatch[1];
+                const day = dateMatch[2];
+                const year = dateMatch[3] || new Date().getFullYear();
+                const parsed = new Date(`${monthName} ${day}, ${year}`);
+                if (!isNaN(parsed.getTime())) {
+                    const weekday = parsed.toLocaleDateString([], { weekday: 'long' });
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const diffDays = Math.round((parsed - today) / (1000 * 60 * 60 * 24));
+                    const whenText = diffDays === 0
+                        ? "That's today"
+                        : diffDays > 0
+                            ? `That's ${diffDays} days from now`
+                            : `That was ${Math.abs(diffDays)} days ago`;
+                    return `${monthName} ${day}, ${year} is a ${weekday}, Shreyas. ${whenText}!`;
+                }
+            }
+
+            // Planning dates / schedule in a year
+            if ((lower.includes('plan') || lower.includes('schedule')) && (lower.includes('date') || lower.includes('year') || lower.includes('month') || lower.includes('week'))) {
+                return `Sure, Shreyas! Tell me the events and dates you want to add—like birthdays, exams, or trips—and I'll help you map out your year.`;
+            }
+
+            if (/\b(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(lower)) {
+                return `Hey Shreyas! What's up?`;
+            }
+            if (lower.includes('how are you')) {
+                return `I'm doing pretty well, Shreyas! How about you?`;
+            }
+            if (lower.includes('your name') || lower.includes('who are you')) {
+                return `I'm Nova, Shreyas.`;
+            }
+            if (lower.includes('my name')) {
+                return `Your name is Shreyas, of course!`;
+            }
+            if (lower.includes('sister') || lower.includes('brother') || lower.includes('mom') || lower.includes('dad') || lower.includes('friend')) {
+                return `No, I don't know that yet, Shreyas. You haven't told me!`;
+            }
+            if (lower.includes('do you know')) {
+                return `No, I don't actually know that, Shreyas.`;
+            }
+            // WhatsApp / missed call check (browsers can't read private call logs)
+            if (lower.includes('whatsapp') || lower.includes('call me') || lower.includes('called me') || lower.includes('missed call')) {
+                return `I can't check your WhatsApp or private call log from the browser, Shreyas, so I can't tell who called you. Just say "open WhatsApp" and I'll pull it right up for you!`;
+            }
+            if (lower.includes('are you a robot') || lower.includes('are you human')) {
+                return `I'm Nova, your voice assistant, Shreyas. Just here to chat with you.`;
+            }
+            if (lower.includes('joke')) {
+                return `${JOKES[Math.floor(Math.random() * JOKES.length)]}`;
+            }
+            if (lower.includes('thank')) {
+                return `You're welcome, Shreyas!`;
+            }
+            if (/\b(bye|goodbye|see you|good night)\b/.test(lower)) {
+                return `See you later, Shreyas!`;
+            }
+            if (lower.includes('yes') || lower.includes('yeah') || lower.includes('okay') || lower.includes('ok')) {
+                return `Got it, Shreyas! What's next?`;
+            }
+            if (lower.includes('no') || lower.includes('nope')) {
+                return `Alright, no problem, Shreyas.`;
+            }
+            return `I'm not really sure about that one, Shreyas. Tell me more!`;
+        }
+
+        // ------------------------------------------------------------
+        // AI Command Handler (Gemini API with Exponential Backoff)
+        // ------------------------------------------------------------
+        async function askGemini(userText) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            conversationHistory.push({ role: 'user', parts: [{ text: userText }] });
+            if (conversationHistory.length > 10) {
+                conversationHistory = conversationHistory.slice(-10);
+            }
+
+            const payload = {
+                contents: conversationHistory,
+                systemInstruction: {
+                    parts: [{
+                        text: "You are Nova, a warm, friendly young woman and voice assistant talking to your friend Shreyas. Always naturally address him by his name, Shreyas, in your responses. Talk naturally like a real person having a casual chat—use contractions, warmth, and keep replies concise (1-3 short sentences) so they sound great spoken aloud. Avoid markdown, asterisks, or bullet lists."
+                    }]
+                }
+            };
+
+            const delays = [1000, 2000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (replyText) {
+                        const clean = replyText.trim();
+                        conversationHistory.push({ role: 'model', parts: [{ text: clean }] });
+                        return clean;
+                    }
+                    throw new Error('Empty response');
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                    } else {
+                        return localSmartReply(userText);
+                    }
+                }
+            }
+        }
+
+        // ------------------------------------------------------------
+        // Universal Website Opener
+        // ------------------------------------------------------------
+        const KNOWN_SITES = {
+            google: 'https://www.google.com',
+            youtube: 'https://www.youtube.com',
+            github: 'https://github.com',
+            wikipedia: 'https://www.wikipedia.org',
+            amazon: 'https://www.amazon.com',
+            instagram: 'https://www.instagram.com',
+            facebook: 'https://www.facebook.com',
+            twitter: 'https://x.com',
+            x: 'https://x.com',
+            reddit: 'https://www.reddit.com',
+            netflix: 'https://www.netflix.com',
+            spotify: 'https://open.spotify.com',
+            linkedin: 'https://www.linkedin.com',
+            whatsapp: 'https://web.whatsapp.com',
+            gmail: 'https://mail.google.com',
+            maps: 'https://maps.google.com',
+            stackoverflow: 'https://stackoverflow.com',
+            flipkart: 'https://www.flipkart.com',
+            discord: 'https://discord.com/app',
+            twitch: 'https://www.twitch.tv',
+            pinterest: 'https://www.pinterest.com',
+            tiktok: 'https://www.tiktok.com',
+            canva: 'https://www.canva.com',
+            notion: 'https://www.notion.so'
+        };
+
+        function resolveWebsiteUrl(rawTarget) {
+            const cleaned = rawTarget
+                .toLowerCase()
+                .replace(/\b(the|website|site|dot com|in browser|please|for me)\b/g, '')
+                .replace(/[.,!?]/g, '')
+                .trim();
+
+            if (!cleaned) return null;
+
+            const compact = cleaned.replace(/\s+/g, '');
+            if (KNOWN_SITES[compact]) {
+                return { name: cleaned, url: KNOWN_SITES[compact] };
+            }
+            if (compact.includes('.')) {
+                return { name: compact, url: compact.startsWith('http') ? compact : `https://${compact}` };
+            }
+            return { name: cleaned, url: `https://www.${compact}.com` };
+        }
+
+        // ------------------------------------------------------------
+        // Smart Command Processor
+        // ------------------------------------------------------------
+        async function processCommand(rawInput) {
+            const text = rawInput.trim();
+            if (!text) return;
+
+            appendMessage('user', text);
+            const lower = text.toLowerCase();
+            let reply = '';
+
+            // Clear memory
+            if (lower.includes('clear chat') || lower.includes('clear memory') || lower === 'clear') {
+                clearChat();
+                speak('Fresh start, Shreyas! What would you like to talk about?');
+                return;
+            }
+
+            // Instant local actions
+            if (lower.includes('time') && lower.includes('what')) {
+                const now = new Date();
+                reply = `The time is ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}, Shreyas.`;
+            } else if ((lower.includes('date') || lower.includes('what day')) && lower.includes('today')) {
+                const now = new Date();
+                reply = `Today is ${now.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}, Shreyas.`;
+            } else if (lower.includes('flip a coin') || lower.includes('coin flip') || lower.includes('toss a coin')) {
+                reply = `I flipped a coin and it landed on ${Math.random() < 0.5 ? 'Heads' : 'Tails'}, Shreyas!`;
+            } else if (lower.includes('roll a die') || lower.includes('roll dice') || lower.includes('roll a dice')) {
+                reply = `I rolled a die and got a ${Math.floor(Math.random() * 6) + 1}, Shreyas!`;
+            } else if (/\bbookmark\s+(.+)/i.test(text)) {
+                const match = text.match(/\bbookmark\s+(.+)/i);
+                const rawDate = match ? match[1].replace(/[.,!?]/g, '').trim() : '';
+                const parsed = new Date(`${rawDate} ${rawDate.match(/\d{4}/) ? '' : new Date().getFullYear()}`);
+                if (!isNaN(parsed.getTime())) {
+                    const key = formatDateKey(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+                    calCursor = new Date(parsed.getFullYear(), parsed.getMonth(), 1);
+                    bookmarkedDates.add(key);
+                    saveBookmarks();
+                    renderCalendar();
+                    const pretty = parsed.toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' });
+                    reply = `I bookmarked ${pretty} on your calendar, Shreyas!`;
+                    showToast(`Bookmarked ${key}`);
+                } else {
+                    reply = `Which date would you like me to bookmark, Shreyas?`;
+                }
+            } else if (/\bopen\s+(.+)/i.test(text)) {
+                const match = text.match(/\bopen\s+(.+)/i);
+                const target = match ? match[1] : '';
+                const site = resolveWebsiteUrl(target);
+                if (site) {
+                    reply = `Sure, Shreyas! Opening ${site.name} for you.`;
+                    const win = window.open(site.url, '_blank', 'noopener,noreferrer');
+                    if (!win) {
+                        showToast(`Popup blocked — allow popups for ${site.name}`, 'error');
+                    } else {
+                        showToast(`Opened ${site.name}`);
+                    }
+                } else {
+                    reply = "Which website would you like me to open, Shreyas?";
+                }
+            } else {
+                // Any other command goes to Gemini AI
+                DOM.statusText.textContent = 'Thinking...';
+                DOM.statusDot.className = 'w-2 h-2 rounded-full bg-fuchsia-400 animate-ping';
+                reply = await askGemini(text);
+                if (!isListening) setOrbState('idle');
+            }
+
+            appendMessage('assistant', reply);
+            speak(reply);
+        }
+
+        // ------------------------------------------------------------
+        // Web Speech Recognition Setup
+        // ------------------------------------------------------------
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                DOM.compatBanner.classList.remove('hidden');
+                return false;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                isListening = true;
+                isStarting = false;
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                setOrbState('listening');
+            };
+
+            recognition.onresult = (event) => {
+                let interim = '';
+                let final = '';
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        final += transcript;
+                    } else {
+                        interim += transcript;
+                    }
+                }
+
+                DOM.interimTranscript.textContent = interim;
+                if (final) {
+                    DOM.interimTranscript.textContent = '';
+                    processCommand(final);
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('SpeechRecognition error:', event.error);
+                isListening = false;
+                isStarting = false;
+                setOrbState('idle');
+                if (event.error === 'not-allowed') {
+                    showToast('Microphone access denied. Please allow permission.', 'error');
+                } else if (event.error === 'no-speech') {
+                    showToast('No speech detected. Try again.');
+                } else if (event.error !== 'aborted') {
+                    showToast(`Voice error: ${event.error}`, 'error');
+                }
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                isStarting = false;
+                if (keepListening) {
+                    // Automatically restart listening so Shreyas never has to click again
+                    setTimeout(() => {
+                        if (keepListening && !isListening && !isStarting) {
+                            try {
+                                isStarting = true;
+                                recognition.start();
+                            } catch (_) {
+                                isStarting = false;
+                            }
+                        }
+                    }, 300);
+                } else if (!('speechSynthesis' in window) || !window.speechSynthesis.speaking) {
+                    setOrbState('idle');
+                }
+            };
+
+            return true;
+        }
+
+        function toggleListening() {
+            if (!recognition && !initSpeechRecognition()) {
+                showToast('Speech Recognition is not supported in this browser.', 'error');
+                return;
+            }
+
+            try {
+                if (keepListening || isListening || isStarting) {
+                    keepListening = false;
+                    isStarting = false;
+                    recognition.stop();
+                    setOrbState('idle');
+                } else {
+                    keepListening = true;
+                    isStarting = true;
+                    recognition.start();
+                }
+            } catch (err) {
+                isStarting = false;
+                if (err.name === 'InvalidStateError') {
+                    // Recognition is already running; sync state by stopping it cleanly
+                    keepListening = false;
+                    try {
+                        recognition.stop();
+                    } catch (_) {
+                        // Ignore secondary stop error
+                    }
+                    isListening = false;
+                    setOrbState('idle');
+                } else {
+                    keepListening = false;
+                    console.error('Toggle listening error:', err);
+                    showToast('Could not access microphone.', 'error');
+                }
+            }
+        }
+
+        // ------------------------------------------------------------
+        // Event Listeners
+        // ------------------------------------------------------------
+        DOM.orbBtn.addEventListener('click', toggleListening);
+        DOM.toggleListenBtn.addEventListener('click', toggleListening);
+
+        DOM.muteBtn.addEventListener('click', () => {
+            isMuted = !isMuted;
+            if (isMuted) {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                DOM.muteIcon.className = 'fa-solid fa-volume-xmark text-rose-400';
+                DOM.muteLabel.textContent = 'Muted';
+                showToast('Assistant voice muted');
+                if (!isListening) setOrbState('idle');
+            } else {
+                DOM.muteIcon.className = 'fa-solid fa-volume-high text-cyan-400';
+                DOM.muteLabel.textContent = 'Sound On';
+                showToast('Assistant voice unmuted');
+            }
+        });
+
+        DOM.voiceSelect.addEventListener('change', (e) => {
+            selectedVoiceURI = e.target.value;
+            DOM.voiceSelectMobile.value = selectedVoiceURI;
+        });
+
+        DOM.voiceSelectMobile.addEventListener('change', (e) => {
+            selectedVoiceURI = e.target.value;
+            DOM.voiceSelect.value = selectedVoiceURI;
+        });
+
+        DOM.clearBtn.addEventListener('click', clearChat);
+
+        // Quick Command Chips
+        document.querySelectorAll('.quick-cmd').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const cmd = btn.textContent.replace(/^"|"$/g, '');
+                processCommand(cmd);
+            });
+        });
+
+        // Modal Controls
+        const openModal = () => {
+            DOM.commandsModal.classList.remove('hidden');
+            DOM.commandsModal.classList.add('flex');
+        };
+        const closeModal = () => {
+            DOM.commandsModal.classList.add('hidden');
+            DOM.commandsModal.classList.remove('flex');
+        };
+
+        DOM.commandsModalBtn.addEventListener('click', openModal);
+        DOM.closeModalBtn.addEventListener('click', closeModal);
+        DOM.commandsModal.addEventListener('click', (e) => {
+            if (e.target === DOM.commandsModal) closeModal();
+        });
+
+        document.querySelectorAll('.modal-cmd').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const cmd = btn.textContent.replace(/^"|"$/g, '');
+                closeModal();
+                processCommand(cmd);
+            });
+        });
+
+        // Check support on load
+        initSpeechRecognition();
+
+        // ------------------------------------------------------------
+        // Live Clock (with seconds) & Date Widget
+        // ------------------------------------------------------------
+        function updateLiveClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            const secs = String(now.getSeconds()).padStart(2, '0');
+
+            const hmEl = document.getElementById('clockHM');
+            const secEl = document.getElementById('clockSec');
+            const ampmEl = document.getElementById('clockAmPm');
+            const weekdayEl = document.getElementById('clockWeekday');
+            const dateEl = document.getElementById('clockDate');
+
+            if (hmEl) hmEl.textContent = `${String(hours).padStart(2, '0')}:${mins}`;
+            if (secEl) secEl.textContent = `:${secs}`;
+            if (ampmEl) ampmEl.textContent = ampm;
+            if (weekdayEl) weekdayEl.textContent = now.toLocaleDateString([], { weekday: 'long' });
+            if (dateEl) dateEl.textContent = now.toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+
+            const ukEl = document.getElementById('worldTimeUK');
+            const usEl = document.getElementById('worldTimeUS');
+            const euEl = document.getElementById('worldTimeEU');
+
+            if (ukEl) ukEl.textContent = now.toLocaleTimeString([], { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (usEl) usEl.textContent = now.toLocaleTimeString([], { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (euEl) euEl.textContent = now.toLocaleTimeString([], { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+
+        // ------------------------------------------------------------
+        // Interactive Liquid Glossy Calendar Widget
+        // ------------------------------------------------------------
+        // Interactive Liquid Glossy Calendar Widget (with Bookmarks)
+        // ------------------------------------------------------------
+        let calCursor = new Date();
+        let bookmarkedDates = new Set(JSON.parse(localStorage.getItem('nova_cal_bookmarks') || '[]'));
+
+        function saveBookmarks() {
+            localStorage.setItem('nova_cal_bookmarks', JSON.stringify([...bookmarkedDates]));
+        }
+
+        function formatDateKey(year, month, day) {
+            return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calGrid');
+            const title = document.getElementById('calMonthYear');
+            const todayLabel = document.getElementById('calTodayLabel');
+            if (!grid || !title) return;
+
+            const year = calCursor.getFullYear();
+            const month = calCursor.getMonth();
+            const today = new Date();
+
+            title.textContent = calCursor.toLocaleDateString([], { month: 'long', year: 'numeric' });
+            if (todayLabel) {
+                todayLabel.textContent = `${bookmarkedDates.size} saved`;
+            }
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            grid.innerHTML = '';
+            for (let i = 0; i < firstDay; i++) {
+                grid.appendChild(document.createElement('span'));
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const key = formatDateKey(year, month, d);
+                const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+                const isBookmarked = bookmarkedDates.has(key);
+
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.textContent = d;
+                cell.title = isBookmarked ? 'Click to remove bookmark' : 'Click to bookmark this date';
+                cell.className = 'relative w-8 h-8 mx-auto flex items-center justify-center rounded-xl transition cursor-pointer ';
+
+                if (isToday) {
+                    cell.className += 'bg-gradient-to-br from-cyan-400 to-indigo-500 text-white font-bold shadow-lg shadow-cyan-500/30';
+                } else if (isBookmarked) {
+                    cell.className += 'bg-fuchsia-500/30 border border-fuchsia-400/60 text-white font-semibold';
+                } else {
+                    cell.className += 'text-slate-200/90 hover:bg-white/10';
+                }
+
+                // Small glowing bookmark dot indicator
+                if (isBookmarked) {
+                    const dot = document.createElement('span');
+                    dot.className = 'w-1.5 h-1.5 rounded-full bg-fuchsia-300 absolute bottom-0.5 right-0.5 shadow-[0_0_6px_rgba(232,121,249,0.9)]';
+                    cell.appendChild(dot);
+                }
+
+                cell.addEventListener('click', () => {
+                    if (bookmarkedDates.has(key)) {
+                        bookmarkedDates.delete(key);
+                        showToast(`Removed bookmark for ${key}`);
+                    } else {
+                        bookmarkedDates.add(key);
+                        showToast(`Bookmarked ${key}`);
+                    }
+                    saveBookmarks();
+                    renderCalendar();
+                });
+
+                grid.appendChild(cell);
+            }
+        }
+
+        document.getElementById('calPrevBtn')?.addEventListener('click', () => {
+            calCursor.setMonth(calCursor.getMonth() - 1);
+            renderCalendar();
+        });
+        document.getElementById('calNextBtn')?.addEventListener('click', () => {
+            calCursor.setMonth(calCursor.getMonth() + 1);
+            renderCalendar();
+        });
+        renderCalendar();
+    </script>
+</body>
+</html>
